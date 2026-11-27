@@ -116,6 +116,13 @@ public class PlacementSystem : MonoBehaviour
         {
             return;
         }
+        //rotationg object when pressing R key
+        if (Input.GetKeyDown(KeyCode.R))
+        {
+            buildingState.Rotate();
+            buildingState.UpdateState(grid.WorldToCell(inputManager.GetSelectMapPosition()));
+        }
+
         //get the mouse position and convert it to a grid position using the WorldToCell method of the grid. Then, set the position of the mouse indicator and cell indicator to the mouse position and grid position, respectively.
         Vector3 mousePos = inputManager.GetSelectMapPosition();
         Vector3Int gridPosition = grid.WorldToCell(mousePos);

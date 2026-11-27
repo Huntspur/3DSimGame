@@ -7,12 +7,23 @@ public class ObjectPlacer : MonoBehaviour
     [SerializeField]
     private List<GameObject> placedGameObjects = new();
 
-    public int PlaceObject(GameObject prefab, Vector3 position)
+    public int PlaceObject(GameObject prefab, Vector3 position, Quaternion rotation)
     {
-        GameObject newObj = Instantiate(prefab);
-        newObj.transform.position = position;
-        placedGameObjects.Add(newObj);
+        GameObject newObj = Instantiate(prefab, position, rotation);
 
+        Renderer[] renderers = newObj.GetComponentsInChildren<Renderer>();
+        if (renderers.Length > 0)
+        {
+            Bounds b = renderers[0].bounds;
+            for (int i = 1; i < renderers.Length; i++)
+            { 
+                b.Encapsulate(renderers[i].bounds);
+            }
+
+            newObj.transform.position += new Vector3(position.x - b.min.x, 0, position.z - b.min.z);
+        }
+
+        placedGameObjects.Add(newObj);
         return placedGameObjects.Count - 1;
     }
 

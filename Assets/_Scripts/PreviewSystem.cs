@@ -55,28 +55,19 @@ public class PreviewSystem : MonoBehaviour
         }
     }
 
-    public void StopShowingPreview() 
-    {
-        cellIndicator.SetActive(false);
-        if(previewObject != null)
-        {
-            Destroy(previewObject);
-        }   
-        Destroy(previewObject);
-    }
 
-    public void UpdatePreviewPosition(Vector3 position, bool validity)
+
+    public void UpdatePreviewPosition(Vector3 cellPosition, bool validity, Vector3 objectOffset = default)
     {
-        if(previewObject != null)
+        if (previewObject != null)
         {
-            MovePreview(position);
+            MovePreview(cellPosition + objectOffset);
             ApplyFeedbackToPreview(validity);
         }
 
-        MoveCursor(position);
+        MoveCursor(cellPosition);
         ApplyFeedbackToCursor(validity);
     }
-
     private void ApplyFeedbackToPreview(bool validity)
     {
         Color c = validity ? Color.white : Color.red;
@@ -87,10 +78,13 @@ public class PreviewSystem : MonoBehaviour
     private void ApplyFeedbackToCursor(bool validity)
     {
         Color c = validity ? Color.white : Color.red;
+        c.a = 0.5f;
         cellIndicatorRenderer.material.color = c;
-        c.a = 0.5f; // Set alpha to 0.5 for transparency
     }
-
+    public void UpdateCellIndicatorSize(Vector2Int size)
+    {
+        PrepareCursor(size);
+    }
     private void MoveCursor(Vector3 position)
     {
         cellIndicator.transform.position = position;
@@ -98,7 +92,17 @@ public class PreviewSystem : MonoBehaviour
 
     private void MovePreview(Vector3 position)
     {
-        previewObject.transform.position = new Vector3(position.x, position.y + previewOffset, position.z); // Apply the offset to the Y position
+        previewObject.transform.position = new Vector3(position.x, position.y + previewOffset, position.z);
+
+        Renderer[] renderers = previewObject.GetComponentsInChildren<Renderer>();
+        if (renderers.Length > 0)
+        {
+            Bounds b = renderers[0].bounds;
+            for (int i = 1; i < renderers.Length; i++)
+                b.Encapsulate(renderers[i].bounds);
+
+            previewObject.transform.position += new Vector3(position.x - b.min.x, 0, position.z - b.min.z);
+        }
     }
 
     internal void StartShowingRemovePreview()
@@ -107,5 +111,17 @@ public class PreviewSystem : MonoBehaviour
 
         PrepareCursor(Vector2Int.one);
         ApplyFeedbackToCursor(false); // Set the cursor color to red for removal preview
+    }
+    public void StopShowingPreview()
+    {
+        cellIndicator.SetActive(false);
+        if (previewObject != null)
+        {
+            Destroy(previewObject);
+        }
+    }
+    internal void UpdatePreviewRotation(Quaternion quaternion)
+    {
+        previewObject.transform.rotation = quaternion;
     }
 }

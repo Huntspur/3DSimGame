@@ -74,4 +74,5 @@ public class RemoveState : IBuildingState
         
         previewSystem.UpdatePreviewPosition(grid.CellToWorld(gridPosition), validity);
     }
+    public void Rotate() { }
 }
