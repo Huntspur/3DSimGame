@@ -3,8 +3,6 @@ using UnityEngine;
 using System.Collections.Generic;
 public class PlacementSystem : MonoBehaviour
 {
-    [SerializeField]
-    GameObject mouseIndicator;
 
     [SerializeField]
     private InputManager inputManager;
@@ -58,7 +56,7 @@ public class PlacementSystem : MonoBehaviour
         inputManager.OnClicked += PlaceStructure;
         inputManager.OnExit += StopPlacement;
     }
-    private void StopPlacement() //called when the player exits the placement mode or clicks on a button to stop placing an object. This method resets the selectedObjectIndex to -1, disables the grid visualisation and cell indicator, and unsubscribes from the OnClicked and OnExit events of the inputManager, so that the appropriate methods are no longer called.
+    public void StopPlacement() //called when the player exits the placement mode or clicks on a button to stop placing an object. This method resets the selectedObjectIndex to -1, disables the grid visualisation and cell indicator, and unsubscribes from the OnClicked and OnExit events of the inputManager, so that the appropriate methods are no longer called.
     {
         if(buildingState == null)
         {
