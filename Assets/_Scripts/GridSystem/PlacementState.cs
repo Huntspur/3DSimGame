@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -5,7 +6,6 @@ public class PlacementState : IBuildingState
 {
     private int selectedObjectIndex = -1;
     int ID;
-
     int rotationY = 0;
     Grid grid;
     PreviewSystem previewSystem;
@@ -16,7 +16,9 @@ public class PlacementState : IBuildingState
     private float wallCheckHalfHeight = 1f;
     private float wallCheckPadding = 0.05f;
 
-    public PlacementState(int iD, Grid grid, PreviewSystem previewSystem, ObjectsDatabaseSO database, GridData floorData, GridData furnitureData, ObjectPlacer objectPlacer, LayerMask wallLayer, float wallCheckHalfHeight, float wallCheckPadding)
+    [SerializeField]
+    private EconomyManager economyManager;
+    public PlacementState(int iD, Grid grid, PreviewSystem previewSystem, ObjectsDatabaseSO database, GridData floorData, GridData furnitureData, ObjectPlacer objectPlacer, EconomyManager economyManager, LayerMask wallLayer, float wallCheckHalfHeight, float wallCheckPadding)
     {
         ID = iD;
         this.grid = grid;
@@ -25,6 +27,7 @@ public class PlacementState : IBuildingState
         this.floorData = floorData;
         this.furnitureData = furnitureData;
         this.objectPlacer = objectPlacer;
+        this.economyManager = economyManager;
         this.wallLayer = wallLayer;
         this.wallCheckHalfHeight = wallCheckHalfHeight;
         this.wallCheckPadding = wallCheckPadding;
@@ -53,10 +56,16 @@ public class PlacementState : IBuildingState
         {
             return; 
         }
+       
+        ObjectData data = database.objectsData[selectedObjectIndex];
+        if (!economyManager.AttemptPurchase(data)) 
+        {
+            return;
+        }
 
         Vector3 cellPosition = grid.CellToWorld(gridPosition);
-
-        int index = objectPlacer.PlaceObject(database.objectsData[selectedObjectIndex].prefab, cellPosition, Quaternion.Euler(0, rotationY, 0));
+        int index = objectPlacer.PlaceObject(data, cellPosition, Quaternion.Euler(0, rotationY, 0));
+       
         GridData selectedData = database.objectsData[selectedObjectIndex].ID == 0 ? floorData : furnitureData;
         selectedData.AddObjectAt(gridPosition, GetRotatedSize(), database.objectsData[selectedObjectIndex].ID, index);
 
@@ -65,6 +74,13 @@ public class PlacementState : IBuildingState
 
     private bool CheckPlacementValidity(Vector3Int gridPosition, int selectedObjectIndex)
     {
+        ObjectData data = database.objectsData[selectedObjectIndex];
+
+        if (!economyManager.CanPlace(data))
+        {
+            return false;
+        }
+
         Vector2Int size = GetRotatedSize();
 
         if (IsOverlappingWall(gridPosition, size))

@@ -33,7 +33,6 @@ public class WallVisibility : MonoBehaviour
 
         if (roomCenter == null || cam == null)
         {
-            Debug.LogError("WallVisibility: Missing roomCenter or camera reference.", this);
             enabled = false;
             return;
         }
@@ -42,7 +41,6 @@ public class WallVisibility : MonoBehaviour
 
         if (renderers.Length == 0)
         {
-            Debug.LogError("WallVisibility: No renderers found.", this);
             enabled = false;
             return;
         }

@@ -11,13 +11,15 @@ public class RemoveState : IBuildingState
     private LayerMask wallLayer;
     private float wallCheckHalfHeight = 1f;
     private float wallCheckPadding = 0.05f;
+    private EconomyManager economyManager;
 
-    public RemoveState(Grid grid, PreviewSystem previewSystem, GridData floorData, GridData furnitureData, ObjectPlacer objectPlacer, LayerMask wallLayer, float wallCheckHalfHeight, float wallCheckPadding)
+    public RemoveState(Grid grid, PreviewSystem previewSystem, GridData floorData, GridData furnitureData, ObjectPlacer objectPlacer, EconomyManager economyManager, LayerMask wallLayer, float wallCheckHalfHeight, float wallCheckPadding)
     {
         this.grid = grid;
         this.previewSystem = previewSystem;
         this.floorData = floorData;
         this.furnitureData = furnitureData;
+        this.economyManager = economyManager;
         this.objectPlacer = objectPlacer;
         this.wallLayer = wallLayer;
         this.wallCheckHalfHeight = wallCheckHalfHeight;
@@ -56,7 +58,11 @@ public class RemoveState : IBuildingState
                 return;
             }
             selectedData.RemoveObjectAt(gridPosition);
-            objectPlacer.RemoveObjectAt(selectedObjectIndex);
+            ObjectData removedData = objectPlacer.RemoveObjectAt(selectedObjectIndex);
+            if (removedData != null)
+            {
+                economyManager.Refund(removedData);
+            }
         }
         Vector3 cellPosition = grid.CellToWorld(gridPosition);
         previewSystem.UpdatePreviewPosition(cellPosition, checkIfSelectionIsValid(gridPosition)); // Update the preview position to the cell position

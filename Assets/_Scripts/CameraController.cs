@@ -7,8 +7,6 @@ public class CameraController : MonoBehaviour
     [SerializeField]
     private float moveSpeed = 10f;
     [SerializeField]
-    private float verticalSpeed = 10f;
-    [SerializeField]
     private Vector3 moveVector;
     [SerializeField]
     private float rotateSpeed = 90f;
@@ -17,6 +15,7 @@ public class CameraController : MonoBehaviour
     [SerializeField]
     private float maxPitch = 80f;
 
+    private Rigidbody rb;
     private float yaw;
     private float pitch;
 
@@ -25,6 +24,8 @@ public class CameraController : MonoBehaviour
         yaw = transform.eulerAngles.y;
         pitch = Mathf.Clamp(transform.eulerAngles.x, minPitch, maxPitch);
         moveVector = new Vector3(0, 0, 0);
+
+        rb = GetComponent<Rigidbody>();
     }
 
     private void Update()
@@ -64,7 +65,6 @@ public class CameraController : MonoBehaviour
     {
         float x = 0f;
         float z = 0f;
-        float y = 0f;
 
         if (Input.GetKey(KeyCode.D))
         {
@@ -85,14 +85,6 @@ public class CameraController : MonoBehaviour
             z -= 1f; 
         }
 
-        if (Input.GetKey(KeyCode.Space))
-        { 
-            y += 1f;
-        }
-        if (Input.GetKey(KeyCode.LeftShift))
-        {
-            y -= 1f;
-        }
 
         Quaternion yawRotation = Quaternion.Euler(0f, yaw, 0f);
         Vector3 horizontal = yawRotation * new Vector3(x, 0f, z);
@@ -100,10 +92,11 @@ public class CameraController : MonoBehaviour
         {
             horizontal.Normalize();
         }
+        
 
         transform.position += horizontal * moveSpeed * Time.deltaTime;
-        transform.position += Vector3.up * y * verticalSpeed * Time.deltaTime;
     }
 
-    
+    //eventually add a function to move the camera up and down with the arrow keys, but for now just keep it at a fixed height, due to no collision
+
 }

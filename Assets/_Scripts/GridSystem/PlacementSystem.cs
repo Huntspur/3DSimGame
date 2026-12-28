@@ -24,6 +24,9 @@ public class PlacementSystem : MonoBehaviour
     [SerializeField]
     private ObjectPlacer objectPlacer;
 
+    [SerializeField] 
+    private EconomyManager economy;
+
     IBuildingState buildingState;//the current state of the placement system, which can be either a placement state or a default state. The buildingState variable is used to determine how the system should behave when the player interacts with the grid, such as placing an object or canceling the placement. It is set to null when no object is being placed, and it is updated when the player starts or stops placing an object.
     private Vector3Int lastDetectedPosition = Vector3Int.zero;
 
@@ -43,8 +46,7 @@ public class PlacementSystem : MonoBehaviour
     {
         StopPlacement();//stop any previous placement before starting a new one
         gridVisualisation.SetActive(true);
-        buildingState = new PlacementState(objectIndex, grid, previewSystem, data, floorData, furnitureData, objectPlacer, wallLayer, wallCheckHalfHeight, wallCheckPadding);
-        inputManager.OnClicked += PlaceStructure;
+        buildingState = new PlacementState(objectIndex, grid, previewSystem, data, floorData, furnitureData, objectPlacer, economy, wallLayer, wallCheckHalfHeight, wallCheckPadding); inputManager.OnClicked += PlaceStructure;
         inputManager.OnExit += StopPlacement;
     }
 
@@ -52,8 +54,7 @@ public class PlacementSystem : MonoBehaviour
     {
         StopPlacement();
         gridVisualisation.SetActive(true);
-        buildingState = new RemoveState(grid, previewSystem, floorData, furnitureData, objectPlacer, wallLayer, wallCheckHalfHeight, wallCheckPadding);
-        inputManager.OnClicked += PlaceStructure;
+        buildingState = new RemoveState(grid, previewSystem, floorData, furnitureData, objectPlacer, economy, wallLayer, wallCheckHalfHeight, wallCheckPadding); inputManager.OnClicked += PlaceStructure;
         inputManager.OnExit += StopPlacement;
     }
     public void StopPlacement() //called when the player exits the placement mode or clicks on a button to stop placing an object. This method resets the selectedObjectIndex to -1, disables the grid visualisation and cell indicator, and unsubscribes from the OnClicked and OnExit events of the inputManager, so that the appropriate methods are no longer called.
