@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class EconomyManager : MonoBehaviour
 {
+    //This script manages the player's economy, including money and power. It provides methods for purchasing objects, refunding costs, and upgrading the power limit. It also raises events when money or power changes, allowing other parts of the game to respond accordingly.
+
     [SerializeField]
     private int startingMoney = 1000;
     [SerializeField]

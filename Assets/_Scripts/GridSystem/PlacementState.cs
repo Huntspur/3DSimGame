@@ -1,6 +1,13 @@
-using System;
 using UnityEngine;
-using UnityEngine.Rendering;
+
+public enum PlacementResult 
+{
+    Valid,
+    Power,
+    Money,
+    Wall,
+    Occupied    
+}
 
 public class PlacementState : IBuildingState
 {
@@ -16,8 +23,9 @@ public class PlacementState : IBuildingState
     private float wallCheckHalfHeight = 1f;
     private float wallCheckPadding = 0.05f;
 
-    [SerializeField]
     private EconomyManager economyManager;
+
+
     public PlacementState(int iD, Grid grid, PreviewSystem previewSystem, ObjectsDatabaseSO database, GridData floorData, GridData furnitureData, ObjectPlacer objectPlacer, EconomyManager economyManager, LayerMask wallLayer, float wallCheckHalfHeight, float wallCheckPadding)
     {
         ID = iD;
@@ -52,7 +60,7 @@ public class PlacementState : IBuildingState
     public void OnAction(Vector3Int gridPosition)
     {
 
-        if (!CheckPlacementValidity(gridPosition, selectedObjectIndex))
+        if (CheckPlacementValidity(gridPosition, selectedObjectIndex) != PlacementResult.Valid)
         {
             return; 
         }
@@ -72,23 +80,31 @@ public class PlacementState : IBuildingState
         previewSystem.UpdatePreviewPosition(cellPosition, false);
     }
 
-    private bool CheckPlacementValidity(Vector3Int gridPosition, int selectedObjectIndex)
+    private PlacementResult CheckPlacementValidity(Vector3Int gridPosition, int selectedObjectIndex)
     {
         ObjectData data = database.objectsData[selectedObjectIndex];
 
         if (!economyManager.CanPlace(data))
         {
-            return false;
+            if(economyManager.Money < data.Cost)
+            {
+                return PlacementResult.Money;
+            }
+            return PlacementResult.Power;
         }
 
         Vector2Int size = GetRotatedSize();
 
         if (IsOverlappingWall(gridPosition, size))
         {
-            return false;
+            return PlacementResult.Wall;
         }
         GridData selectedData = database.objectsData[selectedObjectIndex].ID == 0 ? floorData : furnitureData;
-        return selectedData.CanPlaceObjectAt(gridPosition, size);
+        if(!selectedData.CanPlaceObjectAt(gridPosition, size))
+        {
+            return PlacementResult.Occupied;
+        }
+        return PlacementResult.Valid;
     }
     private bool IsOverlappingWall(Vector3Int gridPosition, Vector2Int size)
     {
@@ -104,10 +120,11 @@ public class PlacementState : IBuildingState
         return Physics.CheckBox(center, halfExtents, Quaternion.identity, wallLayer);
     }
 
-    public void UpdateState(Vector3Int gridPosition)
+    public PlacementResult UpdateState(Vector3Int gridPosition)
     {
-        bool placementValidity = CheckPlacementValidity(gridPosition, selectedObjectIndex);
-        previewSystem.UpdatePreviewPosition(grid.CellToWorld(gridPosition), placementValidity);
+        PlacementResult result = CheckPlacementValidity(gridPosition, selectedObjectIndex);
+        previewSystem.UpdatePreviewPosition(grid.CellToWorld(gridPosition), result == PlacementResult.Valid);
+        return result;
     }
     public void Rotate()
     {

@@ -57,16 +57,16 @@ public class PreviewSystem : MonoBehaviour
 
 
 
-    public void UpdatePreviewPosition(Vector3 cellPosition, bool validity, Vector3 objectOffset = default)
+    public void UpdatePreviewPosition(Vector3 cellPosition, bool validity)
     {
         if (previewObject != null)
         {
-            MovePreview(cellPosition + objectOffset);
+            MovePreview(cellPosition);
             ApplyFeedbackToPreview(validity);
         }
 
         MoveCursor(cellPosition);
-        ApplyFeedbackToCursor(validity);
+       ApplyFeedbackToCursor(validity);
     }
     private void ApplyFeedbackToPreview(bool validity)
     {

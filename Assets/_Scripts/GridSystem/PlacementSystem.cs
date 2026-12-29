@@ -35,6 +35,10 @@ public class PlacementSystem : MonoBehaviour
     [SerializeField] private float wallCheckHalfHeight = 1f; 
     [SerializeField] private float wallCheckPadding = 0.05f; 
 
+
+    public event Action<PlacementResult> OnPlacementResult;
+
+   
     private void Start()
     {
         StopPlacement();
@@ -68,6 +72,7 @@ public class PlacementSystem : MonoBehaviour
         inputManager.OnClicked -= PlaceStructure;
         inputManager.OnExit -= StopPlacement;
         lastDetectedPosition = Vector3Int.zero;
+        OnPlacementResult?.Invoke(PlacementResult.Valid);
         buildingState = null;
     }
 
@@ -119,7 +124,8 @@ public class PlacementSystem : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.R))
         {
             buildingState.Rotate();
-            buildingState.UpdateState(grid.WorldToCell(inputManager.GetSelectMapPosition()));
+        PlacementResult result = buildingState.UpdateState(grid.WorldToCell(inputManager.GetSelectMapPosition()));
+            OnPlacementResult?.Invoke(result);
         }
 
         //get the mouse position and convert it to a grid position using the WorldToCell method of the grid. Then, set the position of the mouse indicator and cell indicator to the mouse position and grid position, respectively.
@@ -127,7 +133,8 @@ public class PlacementSystem : MonoBehaviour
         Vector3Int gridPosition = grid.WorldToCell(mousePos);
         if(lastDetectedPosition != gridPosition)
         {
-            buildingState.UpdateState(gridPosition);
+            PlacementResult result = buildingState.UpdateState(gridPosition);
+            OnPlacementResult?.Invoke(result);
             lastDetectedPosition = gridPosition;
 
         }

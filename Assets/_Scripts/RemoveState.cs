@@ -74,11 +74,12 @@ public class RemoveState : IBuildingState
         return !(furnitureData.CanPlaceObjectAt(gridPosition, Vector2Int.one) && floorData.CanPlaceObjectAt(gridPosition, Vector2Int.one));
     }
 
-    public void UpdateState(Vector3Int gridPosition)
+    public PlacementResult UpdateState(Vector3Int gridPosition)
     {
         bool validity = checkIfSelectionIsValid(gridPosition);
         
         previewSystem.UpdatePreviewPosition(grid.CellToWorld(gridPosition), validity);
+        return PlacementResult.Valid;
     }
     public void Rotate() { }
 }
