@@ -72,7 +72,6 @@ public class UIController : MonoBehaviour
         float maxY = Screen.height - (1f - pivot.y) * height;
 
         Vector3 target = Input.mousePosition + new Vector3(textOffsetX, textOffsetY, 0f);
-        Debug.Log($"preferred {resultText.preferredHeight}  rect {resultText.rectTransform.rect.height}");
         resultText.rectTransform.position = new Vector3(Mathf.Clamp(target.x, minX, maxX), Mathf.Clamp(target.y, minY, maxY), 0f);
     }
 }

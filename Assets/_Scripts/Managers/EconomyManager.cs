@@ -57,6 +57,12 @@ public class EconomyManager : MonoBehaviour
         OnPowerChanged?.Invoke(CurrentPower, MaxPower);
     }
 
+    public void GiveMoney(int amount)
+    {
+        Money += amount;
+        OnMoneyChanged?.Invoke(Money);
+    }
+
     public void UpgradePowerLimit(int amount)
     {
         maxPower += amount;

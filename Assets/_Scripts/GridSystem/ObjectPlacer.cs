@@ -4,12 +4,17 @@ using UnityEngine;
 
 public class ObjectPlacer : MonoBehaviour
 {
+    [SerializeField] 
+    private EconomyManager economyManager;
+
     [SerializeField]
     private List<GameObject> placedGameObjects = new();
     private List<ObjectData> placedData = new();
     public int PlaceObject(ObjectData data, Vector3 position, Quaternion rotation)
     {
         GameObject newObj = Instantiate(data.prefab, position, rotation);
+
+        
 
         Renderer[] renderers = newObj.GetComponentsInChildren<Renderer>();
         if (renderers.Length > 0)
@@ -19,6 +24,11 @@ public class ObjectPlacer : MonoBehaviour
                 b.Encapsulate(renderers[i].bounds);
 
             newObj.transform.position += new Vector3(position.x - b.min.x, 0, position.z - b.min.z);
+        }
+
+        if (newObj.TryGetComponent(out MachineIncome income))
+        {
+            income.Initialise(economyManager, data.CashReward, data.TimeBetweenRewards);
         }
 
         placedGameObjects.Add(newObj);
