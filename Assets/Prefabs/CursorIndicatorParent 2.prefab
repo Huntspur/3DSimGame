@@ -813,7 +813,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0.48000002, y: 0, z: 1.0284}
-  m_LocalScale: {x: 1, y: 0.039769, z: 0.05491875}
+  m_LocalScale: {x: 1, y: 0.85, z: 0.05491875}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 5803040879461456836}
@@ -851,7 +851,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: f9615ffe9d16a5840bb18466c156c153, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

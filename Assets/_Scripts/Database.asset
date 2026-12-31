@@ -13,24 +13,33 @@ MonoBehaviour:
   m_Name: Database
   m_EditorClassIdentifier: Assembly-CSharp::ObjectsDatabaseSO
   objectsData:
-  - <objectName>k__BackingField: ArcadeMachine1
+  - <objectName>k__BackingField: Zap
     <ID>k__BackingField: 0
-    <Size>k__BackingField: {x: 1, y: 1}
-    <prefab>k__BackingField: {fileID: 3130399645350525410, guid: ac8d40cf491726147898faaf96340232, type: 3}
+    <Size>k__BackingField: {x: 1, y: 3}
+    <prefab>k__BackingField: {fileID: 1040716582687772, guid: f9a8c12775b77d840b43075674becc1a, type: 3}
     <Cost>k__BackingField: 10
-    <IsMachine>k__BackingField: 1
+    <CashReward>k__BackingField: 100
+    <TimeBetweenRewards>k__BackingField: 2
+    <UsesPower>k__BackingField: 0
+    <Type>k__BackingField: 0
     <PowerUsage>k__BackingField: 10
   - <objectName>k__BackingField: ArcadeMachine2
     <ID>k__BackingField: 1
-    <Size>k__BackingField: {x: 1, y: 1}
-    <prefab>k__BackingField: {fileID: 3130399645350525410, guid: 8403e9b073fb59d43bddef10cc942e2e, type: 3}
+    <Size>k__BackingField: {x: 1, y: 2}
+    <prefab>k__BackingField: {fileID: 1404527580113252, guid: 162afb80391ab99488833ef7d4b18b99, type: 3}
     <Cost>k__BackingField: 10
-    <IsMachine>k__BackingField: 1
+    <CashReward>k__BackingField: 100
+    <TimeBetweenRewards>k__BackingField: 2
+    <UsesPower>k__BackingField: 0
+    <Type>k__BackingField: 0
     <PowerUsage>k__BackingField: 10
-  - <objectName>k__BackingField: PinballMachine1
+  - <objectName>k__BackingField: 2-Player White
     <ID>k__BackingField: 2
-    <Size>k__BackingField: {x: 2, y: 1}
-    <prefab>k__BackingField: {fileID: 3130399645350525410, guid: 8f16c96ee25c7e147b7f95d5fcc9fcef, type: 3}
+    <Size>k__BackingField: {x: 1, y: 3}
+    <prefab>k__BackingField: {fileID: 1006519062080796, guid: 6defb14dc5ddea44591aae3a5f946ed2, type: 3}
     <Cost>k__BackingField: 50
-    <IsMachine>k__BackingField: 1
+    <CashReward>k__BackingField: 300
+    <TimeBetweenRewards>k__BackingField: 4
+    <UsesPower>k__BackingField: 0
+    <Type>k__BackingField: 0
     <PowerUsage>k__BackingField: 50

@@ -57,17 +57,6 @@ public class PreviewSystem : MonoBehaviour
 
 
 
-    public void UpdatePreviewPosition(Vector3 cellPosition, bool validity)
-    {
-        if (previewObject != null)
-        {
-            MovePreview(cellPosition);
-            ApplyFeedbackToPreview(validity);
-        }
-
-        MoveCursor(cellPosition);
-       ApplyFeedbackToCursor(validity);
-    }
     private void ApplyFeedbackToPreview(bool validity)
     {
         Color c = validity ? Color.white : Color.red;
@@ -90,20 +79,7 @@ public class PreviewSystem : MonoBehaviour
         cellIndicator.transform.position = position;
     }
 
-    private void MovePreview(Vector3 position)
-    {
-        previewObject.transform.position = new Vector3(position.x, position.y + previewOffset, position.z);
 
-        Renderer[] renderers = previewObject.GetComponentsInChildren<Renderer>();
-        if (renderers.Length > 0)
-        {
-            Bounds b = renderers[0].bounds;
-            for (int i = 1; i < renderers.Length; i++)
-                b.Encapsulate(renderers[i].bounds);
-
-            previewObject.transform.position += new Vector3(position.x - b.min.x, 0, position.z - b.min.z);
-        }
-    }
 
     internal void StartShowingRemovePreview()
     {
@@ -120,8 +96,24 @@ public class PreviewSystem : MonoBehaviour
             Destroy(previewObject);
         }
     }
-    internal void UpdatePreviewRotation(Quaternion quaternion)
+    //placement mode
+    public void UpdatePreviewPosition(Vector3 cellPosition, bool validity, Vector3 pivot, Vector2 footprintSize, float angleY)
     {
-        previewObject.transform.rotation = quaternion;
+        if (previewObject != null)
+        {
+            Vector3 raised = new Vector3(pivot.x, pivot.y + previewOffset, pivot.z);
+            ObjectPlacer.PositionObject(previewObject, raised, footprintSize, angleY);
+            ApplyFeedbackToPreview(validity);
+        }
+
+        MoveCursor(cellPosition);
+        ApplyFeedbackToCursor(validity);
+    }
+
+    //remove mode
+    public void UpdatePreviewPosition(Vector3 cellPosition, bool validity)
+    {
+        MoveCursor(cellPosition);
+        ApplyFeedbackToCursor(validity);
     }
 }

@@ -59,25 +59,24 @@ public class PlacementState : IBuildingState
 
     public void OnAction(Vector3Int gridPosition)
     {
-
         if (CheckPlacementValidity(gridPosition, selectedObjectIndex) != PlacementResult.Valid)
-        {
+        { 
             return; 
         }
-       
+
         ObjectData data = database.objectsData[selectedObjectIndex];
-        if (!economyManager.AttemptPurchase(data)) 
-        {
-            return;
+        if (!economyManager.AttemptPurchase(data))
+        { 
+            return; 
         }
 
         Vector3 cellPosition = grid.CellToWorld(gridPosition);
-        int index = objectPlacer.PlaceObject(data, cellPosition, Quaternion.Euler(0, rotationY, 0));
-       
-        GridData selectedData = database.objectsData[selectedObjectIndex].ID == 0 ? floorData : furnitureData;
-        selectedData.AddObjectAt(gridPosition, GetRotatedSize(), database.objectsData[selectedObjectIndex].ID, index);
+        GetFootprint(cellPosition, out Vector3 pivot, out Vector2 footprintSize);
 
-        previewSystem.UpdatePreviewPosition(cellPosition, false);
+        int index = objectPlacer.PlaceObject(data, pivot, footprintSize, rotationY);
+
+        furnitureData.AddObjectAt(gridPosition, GetRotatedSize(), data.ID, index);
+        previewSystem.UpdatePreviewPosition(cellPosition, false, pivot, footprintSize, rotationY);
     }
 
     private PlacementResult CheckPlacementValidity(Vector3Int gridPosition, int selectedObjectIndex)
@@ -99,8 +98,7 @@ public class PlacementState : IBuildingState
         {
             return PlacementResult.Wall;
         }
-        GridData selectedData = database.objectsData[selectedObjectIndex].ID == 0 ? floorData : furnitureData;
-        if(!selectedData.CanPlaceObjectAt(gridPosition, size))
+        if (!furnitureData.CanPlaceObjectAt(gridPosition, size))
         {
             return PlacementResult.Occupied;
         }
@@ -123,13 +121,17 @@ public class PlacementState : IBuildingState
     public PlacementResult UpdateState(Vector3Int gridPosition)
     {
         PlacementResult result = CheckPlacementValidity(gridPosition, selectedObjectIndex);
-        previewSystem.UpdatePreviewPosition(grid.CellToWorld(gridPosition), result == PlacementResult.Valid);
+
+        Vector3 cellPosition = grid.CellToWorld(gridPosition);
+        GetFootprint(cellPosition, out Vector3 pivot, out Vector2 footprintSize);
+
+        previewSystem.UpdatePreviewPosition(cellPosition, result == PlacementResult.Valid, pivot, footprintSize, rotationY);
         return result;
     }
+
     public void Rotate()
     {
         rotationY = (rotationY + 90) % 360;
-        previewSystem.UpdatePreviewRotation(Quaternion.Euler(0, rotationY, 0));
         previewSystem.UpdateCellIndicatorSize(GetRotatedSize());
     }
 
@@ -139,5 +141,12 @@ public class PlacementState : IBuildingState
         return (rotationY == 90 || rotationY == 270) ? new Vector2Int(size.y, size.x) : size;
     }
 
- 
+    private void GetFootprint(Vector3 cellPosition, out Vector3 pivot, out Vector2 footprintSize)
+    {
+        Vector2Int size = database.objectsData[selectedObjectIndex].Size;   // unrotated
+        Vector2Int rotated = GetRotatedSize();
+
+        footprintSize = new Vector2(size.x * grid.cellSize.x, size.y * grid.cellSize.z);
+        pivot = cellPosition + new Vector3(rotated.x * grid.cellSize.x * 0.5f, 0f, rotated.y * grid.cellSize.z * 0.5f);
+    }
 }

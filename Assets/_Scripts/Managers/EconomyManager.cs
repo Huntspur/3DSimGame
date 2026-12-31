@@ -31,7 +31,7 @@ public class EconomyManager : MonoBehaviour
         OnPowerChanged?.Invoke(CurrentPower, MaxPower);    
     }
 
-    private int powerCost(ObjectData data) => data.IsMachine ? data.PowerUsage : 0;
+    private int powerCost(ObjectData data) => data.UsesPower ? data.PowerUsage : 0;
 
     public bool CanPlace(ObjectData data)
     {
